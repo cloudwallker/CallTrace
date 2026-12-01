@@ -132,3 +132,5 @@ See the detailed [support matrix](docs/support.md) and [upstream review](docs/up
 ## License
 
 [MIT](LICENSE). The implementation is original; the upstream review records conceptual references rather than copied code. Dependencies retain their own licenses.
+
+Add `--fail-on-unresolved` to a trace in CI to exit with status 1 when it contains unresolved calls. All report files are written before the check.
