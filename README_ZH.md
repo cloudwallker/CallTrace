@@ -164,3 +164,5 @@ Windows 未激活环境时，将 `python` 换为 `.\.venv\Scripts\python.exe`。
 ## 设计来源与许可证
 
 七个参考项目的固定提交、许可证核验和借鉴边界见 [上游审查](docs/upstream-review.md)。本项目独立实现，无这些项目的代码或 skill 文本复用。CallTrace 采用 [MIT](LICENSE)；Tree-sitter 和各语言 grammar 依赖保留各自授权。
+
+在 CI 的命令中添加 `--fail-on-unresolved`，可在所选调用链存在未解析调用时以状态码 1 退出。报告文件会先完整写出。
