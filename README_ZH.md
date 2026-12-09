@@ -79,6 +79,8 @@ python -m venv .venv
 
 运行 CLI 不需要 Node.js、LLM API、数据库或目标项目的运行环境。安装 Python 包需要获取已锁定版本的 Tree-sitter 依赖；分析过程读取源码，不导入或执行目标项目、不运行其构建脚本。
 
+先运行 `calltrace entries PROJECT` 查看项目中可选函数和方法的唯一 ID、语言及声明行号。同名定义可直接用对应 ID 传给 `--entry`。
+
 ## CLI
 
 ```text

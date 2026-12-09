@@ -44,12 +44,16 @@ def report(graph, sequence, unresolved):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(prog="calltrace", description="Evidence-backed static sequence diagrams")
-    parser.add_argument("command", choices=["sequence", "trace"])
+    parser.add_argument("command", choices=["sequence", "trace", "entries"])
     parser.add_argument("project", type=Path)
-    parser.add_argument("--entry", required=True)
+    parser.add_argument("--entry")
     parser.add_argument("--depth", type=int, default=3)
     parser.add_argument("--output", type=Path)
     args = parser.parse_args(argv)
+    if args.command == "entries" and (args.entry is not None or args.output is not None):
+        parser.error("entries lists symbols on stdout. Omit --entry and --output.")
+    if args.command != "entries" and not args.entry:
+        parser.error("--entry is required for sequence and trace")
     if args.depth < 0:
         parser.error("--depth must be nonnegative")
     root = args.project.resolve()
@@ -57,6 +61,11 @@ def main(argv=None):
         parser.error("project must be an existing directory")
     try:
         project = analyze(root, args.output)
+        if args.command == "entries":
+            symbols = sorted(project.symbols.values(), key=lambda symbol: symbol.symbol_id)
+            print(json.dumps([{"id": symbol.symbol_id, "language": symbol.language, "line": symbol.line}
+                              for symbol in symbols], ensure_ascii=False, indent=2))
+            return 0
         entry = select_entry(project, args.entry)
         graph, sequence, unresolved = build_sequence(project, entry, args.depth)
         mermaid = render_mermaid(sequence)

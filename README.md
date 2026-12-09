@@ -32,6 +32,8 @@ The diagram represents static structure, not recorded runtime execution. Dynamic
 Functions imported from a Python module containing a wildcard import remain unresolved,
 because that import can replace the module's declared names.
 
+Run `calltrace entries PROJECT` to print a JSON list of supported function and method IDs with their languages and declaration lines. Copy an exact ID to `--entry` when several files declare the same name.
+
 ## Install from source
 
 Requires Python 3.11 or later.
