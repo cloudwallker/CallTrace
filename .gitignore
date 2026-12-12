@@ -50,3 +50,4 @@ secrets*.json
 /tests/*
 !/tests/test_wildcard_import_resolution.py
 !/tests/test_entry_catalog.py
+!/tests/test_import_lookup.py

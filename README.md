@@ -140,3 +140,5 @@ Narrow a large catalog with `calltrace entries . --match service`. The filter se
 `calltrace callers . --entry SYMBOL_ID` lists direct call sites in source order as JSON. It only includes exact bindings. Use a returned `caller` ID as the next entry to walk upstream without writing reports.
 
 Add `--fail-on-unresolved` to a trace in CI to exit with status 1 when it contains unresolved calls. All report files are written before the check.
+
+A relative import such as `./view` can now resolve to `view/index.jsx` or `view/index.mjs`. When several files match, the analyzer keeps the candidates in source order. Use an explicit extension to disambiguate them.

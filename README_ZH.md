@@ -172,3 +172,5 @@ Windows 未激活环境时，将 `python` 换为 `.\.venv\Scripts\python.exe`。
 `calltrace callers . --entry SYMBOL_ID` 按源码顺序输出直接调用点的 JSON，仅包含精确解析的引用。可将 `caller` ID 作为下一个入口追溯上游，全程无需写入报告。
 
 在 CI 的命令中添加 `--fail-on-unresolved`，可在所选调用链存在未解析调用时以状态码 1 退出。报告文件会先完整写出。
+
+相对导入 `./view` 现在可以找到 `view/index.jsx` 和 `view/index.mjs`。多个文件匹配时保留源码顺序，建议显式指定文件名及扩展名来消除歧义。

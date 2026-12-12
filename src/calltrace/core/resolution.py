@@ -28,6 +28,14 @@ class Resolver:
         self.project = project
         self.units = {u.file: u for u in project.units}
         self.symbols = project.symbols
+        self.by_module = {}
+        self.by_go_directory = {}
+        self.file_order = {}
+        for index, source in enumerate(self.units.values()):
+            self.file_order[source.file] = index
+            self.by_module.setdefault((source.language, source.module), []).append(source)
+            if source.language == "go":
+                self.by_go_directory.setdefault(posixpath.dirname(source.file), []).append(source)
 
     def imported_units(self, unit, module):
         lang = unit.language
@@ -38,19 +46,24 @@ class Resolver:
                 if dots > len(package):
                     return []
                 module = ".".join(package[:len(package) - dots + 1] + ([module[dots:]] if module[dots:] else []))
-            return [u for u in self.units.values() if u.language == lang and u.module == module]
+            return list(self.by_module.get((lang, module), ()))
         if lang in {"javascript", "typescript"}:
             if not module.startswith("."):
                 return []
             base = posixpath.normpath(posixpath.join(posixpath.dirname(unit.file), module))
-            paths = {base} if posixpath.splitext(base)[1] else {base + ext for ext in (".js", ".mjs", ".jsx", ".ts", ".tsx")} | {base + "/index" + ext for ext in (".js", ".ts", ".tsx")}
-            return [u for u in self.units.values() if u.file in paths and u.language in {"javascript", "typescript"}]
+            extensions = (".js", ".mjs", ".jsx", ".ts", ".tsx")
+            paths = {base} if posixpath.splitext(base)[1] else {
+                stem + ext for stem in (base, base + "/index") for ext in extensions
+            }
+            matches = [path for path in paths if path in self.units
+                       and self.units[path].language in {"javascript", "typescript"}]
+            return [self.units[path] for path in sorted(matches, key=self.file_order.get)]
         if lang == "go":
             prefix = self.project.go_module
             if not prefix or not (module == prefix or module.startswith(prefix + "/")):
                 return []
             directory = module[len(prefix):].lstrip("/")
-            return [u for u in self.units.values() if u.language == lang and posixpath.dirname(u.file) == directory]
+            return list(self.by_go_directory.get(directory, ()))
         return []
 
     def named(self, units, name, owner="", exported=False):
