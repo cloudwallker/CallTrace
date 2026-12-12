@@ -134,3 +134,5 @@ See the detailed [support matrix](docs/support.md) and [upstream review](docs/up
 ## License
 
 [MIT](LICENSE). The implementation is original; the upstream review records conceptual references rather than copied code. Dependencies retain their own licenses.
+
+Narrow a large catalog with `calltrace entries . --match service`. The filter searches the full symbol ID as a case-insensitive literal, including its source path. Copy a returned ID unchanged into `--entry`.
