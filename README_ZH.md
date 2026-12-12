@@ -79,6 +79,8 @@ python -m venv .venv
 
 运行 CLI 不需要 Node.js、LLM API、数据库或目标项目的运行环境。安装 Python 包需要获取已锁定版本的 Tree-sitter 依赖；分析过程读取源码，不导入或执行目标项目、不运行其构建脚本。
 
+先运行 `calltrace entries PROJECT` 查看项目中可选函数和方法的唯一 ID、语言及声明行号。同名定义可直接用对应 ID 传给 `--entry`。
+
 ## CLI
 
 ```text
@@ -164,5 +166,9 @@ Windows 未激活环境时，将 `python` 换为 `.\.venv\Scripts\python.exe`。
 ## 设计来源与许可证
 
 七个参考项目的固定提交、许可证核验和借鉴边界见 [上游审查](docs/upstream-review.md)。本项目独立实现，无这些项目的代码或 skill 文本复用。CallTrace 采用 [MIT](LICENSE)；Tree-sitter 和各语言 grammar 依赖保留各自授权。
+
+使用 `calltrace entries . --match service` 在完整符号 ID 中搜索，包括源码路径。匹配忽略大小写，按字面量处理。结果中的原始 ID 可直接传给 `--entry`。
+
+`calltrace callers . --entry SYMBOL_ID` 按源码顺序输出直接调用点的 JSON，仅包含精确解析的引用。可将 `caller` ID 作为下一个入口追溯上游，全程无需写入报告。
 
 在 CI 的命令中添加 `--fail-on-unresolved`，可在所选调用链存在未解析调用时以状态码 1 退出。报告文件会先完整写出。

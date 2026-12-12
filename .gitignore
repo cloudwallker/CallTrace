@@ -45,7 +45,8 @@ secrets*.json
 /e2e/
 /AGENTS.md
 
-# Keep regression coverage for conservative import resolution.
+# Publish the selected CLI and resolution regression tests.
 !/tests/
 /tests/*
 !/tests/test_wildcard_import_resolution.py
+!/tests/test_entry_catalog.py

@@ -32,6 +32,8 @@ The diagram represents static structure, not recorded runtime execution. Dynamic
 Functions imported from a Python module containing a wildcard import remain unresolved,
 because that import can replace the module's declared names.
 
+Run `calltrace entries PROJECT` to print a JSON list of supported function and method IDs with their languages and declaration lines. Copy an exact ID to `--entry` when several files declare the same name.
+
 ## Install from source
 
 Requires Python 3.11 or later.
@@ -132,5 +134,9 @@ See the detailed [support matrix](docs/support.md) and [upstream review](docs/up
 ## License
 
 [MIT](LICENSE). The implementation is original; the upstream review records conceptual references rather than copied code. Dependencies retain their own licenses.
+
+Narrow a large catalog with `calltrace entries . --match service`. The filter searches the full symbol ID as a case-insensitive literal, including its source path. Copy a returned ID unchanged into `--entry`.
+
+`calltrace callers . --entry SYMBOL_ID` lists direct call sites in source order as JSON. It only includes exact bindings. Use a returned `caller` ID as the next entry to walk upstream without writing reports.
 
 Add `--fail-on-unresolved` to a trace in CI to exit with status 1 when it contains unresolved calls. All report files are written before the check.
