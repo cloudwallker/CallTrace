@@ -138,3 +138,5 @@ See the detailed [support matrix](docs/support.md) and [upstream review](docs/up
 Narrow a large catalog with `calltrace entries . --match service`. The filter searches the full symbol ID as a case-insensitive literal, including its source path. Copy a returned ID unchanged into `--entry`.
 
 `calltrace callers . --entry SYMBOL_ID` lists direct call sites in source order as JSON. It only includes exact bindings. Use a returned `caller` ID as the next entry to walk upstream without writing reports.
+
+Add `--fail-on-unresolved` to a trace in CI to exit with status 1 when it contains unresolved calls. All report files are written before the check.

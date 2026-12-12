@@ -50,6 +50,8 @@ def main(argv=None):
     parser.add_argument("--match", help="literal, case-insensitive symbol ID fragment for entries")
     parser.add_argument("--depth", type=int, default=3)
     parser.add_argument("--output", type=Path)
+    parser.add_argument("--fail-on-unresolved", action="store_true",
+                        help="exit with status 1 if the selected trace contains unresolved calls")
     args = parser.parse_args(argv)
     if args.command == "entries" and (args.entry is not None or args.output is not None):
         parser.error("entries lists symbols on stdout. Omit --entry and --output.")
@@ -109,7 +111,7 @@ def main(argv=None):
         for state in ("exact", "heuristic", "unresolved"):
             print(f"{state}: {sum(e['resolution'] == state for e in graph['edges'])}")
         print(f"Mermaid: {output / 'sequence.mmd'}")
-        return 1 if graph["diagnostics"] else 0
+        return 1 if graph["diagnostics"] or (args.fail_on_unresolved and unresolved["calls"]) else 0
     except EntryError as error:
         print(str(error), file=sys.stderr)
         return 2
