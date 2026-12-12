@@ -44,7 +44,7 @@ def report(graph, sequence, unresolved):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(prog="calltrace", description="Evidence-backed static sequence diagrams")
-    parser.add_argument("command", choices=["sequence", "trace", "entries"])
+    parser.add_argument("command", choices=["sequence", "trace", "entries", "callers"])
     parser.add_argument("project", type=Path)
     parser.add_argument("--entry")
     parser.add_argument("--match", help="literal, case-insensitive symbol ID fragment for entries")
@@ -56,7 +56,9 @@ def main(argv=None):
     if args.match is not None and (args.command != "entries" or not args.match.strip()):
         parser.error("--match requires entries and a nonblank fragment")
     if args.command != "entries" and not args.entry:
-        parser.error("--entry is required for sequence and trace")
+        parser.error("--entry is required for sequence, trace and callers")
+    if args.command == "callers" and args.output is not None:
+        parser.error("callers lists direct references on stdout. Omit --output.")
     if args.depth < 0:
         parser.error("--depth must be nonnegative")
     root = args.project.resolve()
@@ -73,6 +75,14 @@ def main(argv=None):
                               for symbol in symbols], ensure_ascii=False, indent=2))
             return 0
         entry = select_entry(project, args.entry)
+        if args.command == "callers":
+            incoming = (call for call in project.calls.values()
+                        if call.callee == entry.symbol_id and call.resolution == "exact")
+            sites = sorted(incoming, key=lambda c: (c.file, c.line, c.column, c.order, c.call_id))
+            print(json.dumps([{"caller": c.caller, "file": c.file, "line": c.line,
+                               "column": c.column, "call_id": c.call_id}
+                              for c in sites], ensure_ascii=False, indent=2))
+            return 0
         graph, sequence, unresolved = build_sequence(project, entry, args.depth)
         mermaid = render_mermaid(sequence)
         if args.output:

@@ -168,3 +168,5 @@ Windows 未激活环境时，将 `python` 换为 `.\.venv\Scripts\python.exe`。
 七个参考项目的固定提交、许可证核验和借鉴边界见 [上游审查](docs/upstream-review.md)。本项目独立实现，无这些项目的代码或 skill 文本复用。CallTrace 采用 [MIT](LICENSE)；Tree-sitter 和各语言 grammar 依赖保留各自授权。
 
 使用 `calltrace entries . --match service` 在完整符号 ID 中搜索，包括源码路径。匹配忽略大小写，按字面量处理。结果中的原始 ID 可直接传给 `--entry`。
+
+`calltrace callers . --entry SYMBOL_ID` 按源码顺序输出直接调用点的 JSON，仅包含精确解析的引用。可将 `caller` ID 作为下一个入口追溯上游，全程无需写入报告。
