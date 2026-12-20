@@ -42,9 +42,28 @@ def report(graph, sequence, unresolved):
     return "\n".join(lines)
 
 
+def caller_impact(project, entry, depth):
+    """Walk exact reverse edges breadth-first, keeping shortest distances."""
+    incoming = {}
+    for call in project.calls.values():
+        if call.resolution == "exact" and call.callee and call.caller:
+            incoming.setdefault(call.callee, set()).add(call.caller)
+    frontier = {entry.symbol_id}
+    visited = set(frontier)
+    result = []
+    for distance in range(1, depth + 1):
+        following = {caller for callee in frontier for caller in incoming.get(callee, ())} - visited
+        if not following:
+            break
+        result.extend({"caller": caller, "distance": distance} for caller in sorted(following))
+        visited.update(following)
+        frontier = following
+    return result
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(prog="calltrace", description="Evidence-backed static sequence diagrams")
-    parser.add_argument("command", choices=["sequence", "trace", "entries", "callers"])
+    parser.add_argument("command", choices=["sequence", "trace", "entries", "callers", "impact"])
     parser.add_argument("project", type=Path)
     parser.add_argument("--entry")
     parser.add_argument("--match", help="literal, case-insensitive symbol ID fragment for entries")
@@ -58,9 +77,9 @@ def main(argv=None):
     if args.match is not None and (args.command != "entries" or not args.match.strip()):
         parser.error("--match requires entries and a nonblank fragment")
     if args.command != "entries" and not args.entry:
-        parser.error("--entry is required for sequence, trace and callers")
-    if args.command == "callers" and args.output is not None:
-        parser.error("callers lists direct references on stdout. Omit --output.")
+        parser.error("--entry is required for sequence, trace, callers and impact")
+    if args.command in ("callers", "impact") and args.output is not None:
+        parser.error("Caller reports use stdout. Omit --output.")
     if args.depth < 0:
         parser.error("--depth must be nonnegative")
     root = args.project.resolve()
@@ -77,6 +96,10 @@ def main(argv=None):
                               for symbol in symbols], ensure_ascii=False, indent=2))
             return 0
         entry = select_entry(project, args.entry)
+        if args.command == "impact":
+            rows = caller_impact(project, entry, args.depth)
+            print(json.dumps(rows, ensure_ascii=False, indent=2))
+            return 0
         if args.command == "callers":
             incoming = (call for call in project.calls.values()
                         if call.callee == entry.symbol_id and call.resolution == "exact")

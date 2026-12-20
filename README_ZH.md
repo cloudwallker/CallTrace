@@ -174,3 +174,7 @@ Windows 未激活环境时，将 `python` 换为 `.\.venv\Scripts\python.exe`。
 在 CI 的命令中添加 `--fail-on-unresolved`，可在所选调用链存在未解析调用时以状态码 1 退出。报告文件会先完整写出。
 
 相对导入 `./view` 现在可以找到 `view/index.jsx` 和 `view/index.mjs`。多个文件匹配时保留源码顺序，建议显式指定文件名及扩展名来消除歧义。
+
+## 追踪函数变更的影响范围
+
+运行 `calltrace impact . --entry run --depth 3`，沿精确解析的静态调用关系反查三层调用方。每个符号只保留最短距离，遇到循环不会重复列出入口。结果写入标准输出，排除启发式匹配和未解析调用。

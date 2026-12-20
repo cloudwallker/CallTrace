@@ -44,3 +44,24 @@ def test_filter_preserves_selectable_ids_and_treats_patterns_literally(tmp_path,
     selected = entries("FIRST.py")
     assert len(selected) == 1
     assert main(["trace", str(tmp_path), "--entry", selected[0]["id"]]) == 0
+
+
+def test_impact_groups_unique_transitive_callers_at_shortest_distance(tmp_path, capsys):
+    (tmp_path / "app.py").write_text(
+        "def leaf():\n    outer()\n"
+        "def inner():\n    leaf()\n    leaf()\n"
+        "def outer():\n    inner()\n"
+        "def top():\n    outer()\n    leaf()\n"
+        "def other():\n    obj.leaf()\n", encoding="utf-8")
+    assert main(["entries", str(tmp_path)]) == 0
+    ids = {row["line"]: row["id"] for row in json.loads(capsys.readouterr().out)}
+
+    def impact(depth):
+        assert main(["impact", str(tmp_path), "--entry", ids[1], "--depth", str(depth)]) == 0
+        return json.loads(capsys.readouterr().out)
+
+    direct = [{"caller": name, "distance": 1} for name in sorted((ids[3], ids[8]))]
+    assert impact(0) == []
+    assert impact(1) == direct
+    assert impact(20) == direct + [{"caller": ids[6], "distance": 2}]
+    assert not (tmp_path / ".calltrace").exists()

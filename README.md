@@ -142,3 +142,7 @@ Narrow a large catalog with `calltrace entries . --match service`. The filter se
 Add `--fail-on-unresolved` to a trace in CI to exit with status 1 when it contains unresolved calls. All report files are written before the check.
 
 A relative import such as `./view` can now resolve to `view/index.jsx` or `view/index.mjs`. When several files match, the analyzer keeps the candidates in source order. Use an explicit extension to disambiguate them.
+
+## Trace the impact of a change
+
+Run `calltrace impact . --entry run --depth 3` to find direct and indirect callers within three exact static call edges. Each caller appears once at its shortest distance. Cycles never reintroduce the entry. Results go to stdout and exclude unresolved or heuristic calls.
